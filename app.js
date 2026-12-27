@@ -19,116 +19,9 @@
       var dayLong = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"];
       var todayIso = localIso(new Date());
 
-      var phases = [
-        { min: 1, max: 2, label: "Rustige herstart", sets: 2, circuit: 2, cardio: 20, detail: "Techniek, gewenning en herstel staan voorop." },
-        { min: 3, max: 4, label: "Basis opbouwen", sets: 3, circuit: 3, cardio: 28, detail: "Iets meer volume, nog zonder maximale inspanning." },
-        { min: 5, max: 8, label: "Sterker en fitter", sets: 3, circuit: 3, cardio: 35, detail: "Geleidelijk zwaarder met behoud van goede techniek." },
-        { min: 9, max: 11, label: "Conditie verdiepen", sets: 3, circuit: 4, cardio: 42, detail: "Meer trainingsminuten en gecontroleerde intensiteit." },
-        { min: 12, max: 12, label: "Herstelweek", sets: 2, circuit: 2, cardio: 30, detail: "Ongeveer 70% van je normale trainingsvolume." }
-      ];
-      var trainingSchedules = {
-        "mon-wed-sat": { label: "Maandag · woensdag · zaterdag", days: ["Maandag", "Woensdag", "Zaterdag"], optional: "Zondag of dinsdag" },
-        "tue-thu-sat": { label: "Dinsdag · donderdag · zaterdag", days: ["Dinsdag", "Donderdag", "Zaterdag"], optional: "Zondag" },
-        "mon-thu-sun": { label: "Maandag · donderdag · zondag", days: ["Maandag", "Donderdag", "Zondag"], optional: "Vrijdag of zaterdag" }
-      };
-
-      var workouts = [
-        {
-          id: "strength-a", order: 1, title: "Kracht A \u00b7 kettlebell", type: "Vast", duration: 45,
-          description: "Full-body kracht met kettlebell en lichaamsgewicht, kniebewust opgebouwd.",
-          exercises: function (week) {
-            var p = trainingPlanFor(week);
-            return [
-              ["Warming-up", "5 min", "Marcheer op de plaats, maak armzwaaien en doe rustige halo's met 12 kg."],
-              ["Kettlebell deadlift", p.sets + " \u00d7 8\u201312", "Heupscharnier: heupen naar achteren, rug lang; de knie\u00ebn buigen maar licht. Start met 16 kg."],
-              ["Opdrukken (verhoogd of op de vloer)", p.sets + " \u00d7 8\u201312", "Kies de hoogte zo dat je acht nette herhalingen haalt; stop met drie herhalingen reserve."],
-              ["Eenarmige kettlebell row", p.sets + " \u00d7 10\u201312 per kant", "Steun met \u00e9\u00e9n hand op een bankje, rug recht; trek de kettlebell naar je heup."],
-              ["Glute bridge met kettlebell", p.sets + " \u00d7 10\u201315", "Leg de kettlebell op je heupen en span de bilspieren bovenaan aan."],
-              ["Staande kuitheffing", p.sets + " \u00d7 12\u201315", "Houd lichte steun vast en beweeg langzaam door de volledige comfortabele uitslag."],
-              ["Suitcase carry", "2 \u00d7 30\u201340 sec per kant", "Loop of sta rechtop met 16\u201320 kg in \u00e9\u00e9n hand; niet opzij hangen."],
-              ["Plank", p.sets + " \u00d7 20\u201335 sec", "Kies knie\u00ebn of tenen."],
-              ["Cooling-down", "5 min", "Loop rustig rond, schud armen en benen los en laat de ademhaling zakken."]
-            ];
-          }
-        },
-        {
-          id: "conditioning", order: 2, title: "Conditie + circuit", type: "Vast", duration: 40,
-          description: "Kettlebell-intervallen zonder springen, gevolgd door een beheerst circuit.",
-          exercises: function (week) {
-            var p = trainingPlanFor(week);
-            var burpee = state.coaching.mode === "recover"
-              ? ["Verhoogde walk-out", "6 herhalingen", "Herstelstand: geen sprong. Handen op een hoog bankje en rustig uitstappen."]
-              : (week < 3
-              ? ["Verhoogde walk-out", "6 herhalingen", "Handen op bankje. Kies als alternatief 6\u201310 kleine tweebenige sprongen als je knie rustig blijft."]
-              : (week < 5
-                ? ["Verhoogde step-back burpee", "6 herhalingen", "Handen op een hoog bankje; sluit desgewenst af met een klein gecontroleerd sprongetje."]
-                : ["Step-back burpee met klein sprongetje", "6 herhalingen", "Laag springen, stil en zacht landen; geen diepe squat of snelle draaibeweging."]));
-            return [
-              ["Warming-up", "5 min", "Marcheren op de plaats en rustige swings met 12 kg."],
-              ["Kettlebell-conditie", p.cardio + " min", "Intervallen: 30 seconden swings met 12 kg, dan 60\u201390 seconden rustig marcheren; RPE 6."],
-              ["Circuit", p.circuit + " rondes", "Werk beheerst, rust 60\u201390 seconden per ronde."],
-              ["Incline push-up", "8\u201312", "Handen op een bankje."],
-              ["Box squat", "10", "Lichaamsgewicht, comfortabele bewegingsuitslag en geen zware squatbelasting."],
-              burpee,
-              ["Glute bridge", "12", "Voeten stevig op de vloer."],
-              ["Plank", "20\u201330 sec", "Blijf rustig ademen."],
-              ["Cooling-down", "5 min", "Rustig nawandelen en de ademhaling laten zakken."]
-            ];
-          }
-        },
-        {
-          id: "strength-b", order: 3, title: "Kracht B \u00b7 kettlebell & romp", type: "Vast", duration: 50,
-          description: "Rug, heupen, benen en romp met gecontroleerde kniebelasting.",
-          exercises: function (week) {
-            var p = trainingPlanFor(week);
-            return [
-              ["Warming-up", "5 min", "Rustig marcheren en lichte swings; maak de kniehoek niet dieper dan prettig voelt."],
-              ["Kettlebell swing", p.sets + " \u00d7 10\u201315", "De kracht komt uit de heupen (scharnier), niet uit de knie\u00ebn. Start met 12 kg."],
-              ["Voorovergebogen kettlebell row", p.sets + " \u00d7 8\u201312", "Twee handen aan \u00e9\u00e9n kettlebell, rug lang en romp stil."],
-              ["Vloer-drukken met kettlebell", p.sets + " \u00d7 8\u201312", "Lig op je rug en druk de kettlebell gecontroleerd omhoog; wissel per set van arm."],
-              ["Goblet box squat", p.sets + " \u00d7 10\u201312", "Houd 12 kg tegen de borst en zak naar het bankje; pijnvrije diepte, knie\u00ebn volgen de voeten."],
-              ["Balans met lichte steun", "2 \u00d7 20\u201330 sec per been", "Sta naast een stoel of muur, houd zo nodig \u00e9\u00e9n hand vast en houd de knie licht gebogen."],
-              ["Kettlebell halo", p.sets + " \u00d7 8 per richting", "Cirkel 12 kg rustig rond je hoofd; ellebogen dicht bij het lichaam."],
-              ["Dead bug", p.sets + " \u00d7 8 per kant", "Onderrug licht tegen de vloer."],
-              ["Cooling-down", "5 min", "Rustig afronden met lichte heup- en schoudermobiliteit."]
-            ];
-          }
-        },
-        {
-          id: "optional-cardio", order: 4, title: "Rustige beweegdag", type: "Optioneel", duration: 50,
-          description: "Wandeling op praattempo plus mobiliteit; overslaan als herstel achterblijft.",
-          exercises: function (week) {
-            var p = trainingPlanFor(week);
-            return [
-              ["Warming-up", "5 min", "Zeer rustig beginnen."],
-              ["Wandelen in rustig tempo", Math.max(30, p.cardio + 10) + " min", "RPE 4\u20135: je kunt blijven praten. Kies vlak terrein als de knie gevoelig is."],
-              ["Mobiliteit", "5 min", "Rustige heup-, kuit- en bovenbeenbewegingen."]
-            ];
-          }
-        }
-      ];
-
-      var exerciseAlternatives = {
-        "Kettlebell deadlift": ["Glute bridge met kettlebell", "Romanian deadlift met 12 kg"],
-        "Opdrukken (verhoogd of op de vloer)": ["Opdrukken op knie\u00ebn", "Incline push-up tegen bank"],
-        "Eenarmige kettlebell row": ["Voorovergebogen kettlebell row", "Row in stahouding met 12 kg"],
-        "Glute bridge met kettlebell": ["Glute bridge", "Glute bridge walk-out"],
-        "Staande kuitheffing": ["Zittende kuitheffing", "Kuitheffing met steun van een muur"],
-        "Suitcase carry": ["Farmer carry met twee kettlebells", "Suitcase hold op de plaats"],
-        "Balans met lichte steun": ["Tandemstand met steun", "Gewichtsverplaatsing links-rechts"],
-        "Plank": ["Plank op knie\u00ebn", "Dead bug"],
-        "Kettlebell-conditie": ["Marcheer-intervallen zonder gewicht", "Shadowboks-intervallen"],
-        "Box squat": ["Sit-to-stand vanaf hoge bank", "Box squat naar hogere zitting"],
-        "Verhoogde walk-out": ["Kleine tweebenige sprongen", "Incline mountain climber zonder tempo", "Dead bug"],
-        "Verhoogde step-back burpee": ["Step-back burpee met klein sprongetje", "Verhoogde walk-out", "Kleine tweebenige sprongen"],
-        "Step-back burpee met klein sprongetje": ["Verhoogde step-back burpee zonder sprong", "Kleine tweebenige sprongen", "Verhoogde walk-out"],
-        "Kettlebell swing": ["Kettlebell deadlift in vlot tempo", "Glute bridge walk-out"],
-        "Voorovergebogen kettlebell row": ["Eenarmige kettlebell row", "Row in stahouding met 12 kg"],
-        "Vloer-drukken met kettlebell": ["Opdrukken (verhoogd of op de vloer)", "Opdrukken op knie\u00ebn"],
-        "Goblet box squat": ["Box squat", "Sit-to-stand vanaf hoge bank"],
-        "Kettlebell halo": ["Halo zittend met 12 kg", "Schouderrondjes zonder gewicht"],
-        "Wandelen in rustig tempo": ["Marcheren op de plaats", "Rustige swing-blokjes van 20 seconden"]
-      };
+      var Program = window.MomentumProgram;
+      var trainingSchedules = Program.schedules;
+      var workouts = Program.workouts;
 
       var mealDays = [
         [
@@ -275,13 +168,14 @@
         selectedMealDay: Math.max(0, (new Date().getDay() + 6) % 7),
         selectedNutritionMode: "meals",
         selectedStrengthExercise: "",
-        trainingSchedule: "mon-wed-sat",
+        trainingSchedule: Program.DEFAULT_SCHEDULE,
         nutritionSettings: { portionScale: 1, saturdayProtein: "vega", sundayProtein: "tofu" },
         pendingCalories: null,
         activeSession: null,
         lastBackupAt: null,
         backupSnoozeUntil: null,
-        restDuration: 60,
+        restDuration: Program.REST_SECONDS,
+        programVersion: Program.VERSION,
         mealPlanOrder: [0, 1, 2, 3, 4, 5, 6],
         fitnessTests: {}
       };
@@ -365,6 +259,10 @@
         });
         merged.workoutHistory = merged.workoutHistory.filter(function (entry) {
           return entry && typeof entry === "object" && typeof entry.date === "string" && isIsoDay(entry.day);
+        }).map(function (entry) {
+          if (entry.manual === true) return entry;
+          var names = Array.isArray(entry.exerciseNames) ? entry.exerciseNames.map(String) : Program.legacyExerciseNames(entry.workoutTitle);
+          return Object.assign({}, entry, { exerciseNames: names });
         });
         merged.kneeChecks = merged.kneeChecks.filter(function (entry) {
           return entry && typeof entry === "object" && typeof entry.date === "string";
@@ -378,7 +276,7 @@
         if (VIEW_NAMES.indexOf(merged.selectedView) === -1) merged.selectedView = "dashboard";
         if (!isIsoDay(merged.lastBackupAt)) merged.lastBackupAt = null;
         if (!isIsoDay(merged.backupSnoozeUntil)) merged.backupSnoozeUntil = null;
-        merged.restDuration = Math.min(300, Math.max(30, Math.round(safeNumber(merged.restDuration, 60))));
+        merged.restDuration = Math.min(300, Math.max(30, Math.round(safeNumber(merged.restDuration, Program.REST_SECONDS))));
         var order = Array.isArray(merged.mealPlanOrder) ? merged.mealPlanOrder.map(function (value) { return Math.round(safeNumber(value, -1)); }) : [];
         var isPermutation = order.length === 7 && order.slice().sort().join(",") === "0,1,2,3,4,5,6";
         merged.mealPlanOrder = isPermutation ? order : [0, 1, 2, 3, 4, 5, 6];
@@ -411,7 +309,12 @@
           merged.coaching = Object.assign({}, defaultState.coaching, saved.coaching || {});
           merged.weights = Array.isArray(saved.weights) && saved.weights.length ? saved.weights : defaultState.weights.slice();
           merged.nutritionSettings = Object.assign({}, defaultState.nutritionSettings, saved.nutritionSettings || {});
-          merged.trainingSchedule = trainingSchedules[saved.trainingSchedule] ? saved.trainingSchedule : defaultState.trainingSchedule;
+        var savedSchedule = Program.legacySchedules[saved.trainingSchedule] || saved.trainingSchedule;
+        merged.trainingSchedule = trainingSchedules[savedSchedule] ? savedSchedule : defaultState.trainingSchedule;
+        /* De trainingsduur is berekend met deze rusttijd; een langere rust uit het
+           oude programma zou de training voorbij de 30 minuten duwen. */
+        if (saved.programVersion !== Program.VERSION) merged.restDuration = Program.REST_SECONDS;
+        merged.programVersion = Program.VERSION;
         merged.pendingCalories = saved.pendingCalories && typeof saved.pendingCalories === "object" ? saved.pendingCalories : null;
         merged.activeSession = saved.activeSession && typeof saved.activeSession === "object" ? saved.activeSession : null;
         return sanitizeState(merged);
@@ -450,19 +353,16 @@
         });
       }
 
-      function phaseFor(week) {
-        return phases.find(function (phase) { return week >= phase.min && week <= phase.max; }) || phases[0];
+      function trainingPlanFor(week) {
+        return Program.planForWeek(week, state.coaching.mode === "recover");
       }
 
-      function trainingPlanFor(week) {
-        var plan = Object.assign({}, phaseFor(week));
-        if (state.coaching.mode === "recover") {
-          plan.sets = Math.max(2, plan.sets - 1);
-          plan.circuit = Math.max(2, plan.circuit - 1);
-          plan.cardio = Math.max(15, Math.round(plan.cardio * 0.8));
-          plan.label += " · herstelstand";
-        }
-        return plan;
+      function exercisesFor(workout, week) {
+        return Program.exercisesFor(workout, trainingPlanFor(safeNumber(week, 1)));
+      }
+
+      function workoutMinutes(workout, week) {
+        return Program.estimateMinutes(workout, trainingPlanFor(week));
       }
 
       function programPositionForDay(day) {
@@ -603,9 +503,20 @@
         root.querySelector("#todayLabel").textContent = new Date().toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
       }
 
+      /* Weken uit het vorige programma (drie vaste trainingen) houden hun eigen doel,
+         zodat de streak en weekrapporten kloppen. In de week van de overstap tellen
+         oude trainingen mee voor het nieuwe doel van vier. */
+      function weekProgress(week, cycle) {
+        var done = workouts.filter(function (workout) { return isComplete(week, workout.id, cycle); }).length;
+        var legacyDone = Program.LEGACY_CORE_IDS.filter(function (id) { return isComplete(week, id, cycle); }).length;
+        var isCurrent = week === currentProgramWeek() && cycle === currentProgramCycle();
+        if (!done && legacyDone && !isCurrent) return { done: legacyDone, goal: Program.LEGACY_CORE_IDS.length };
+        return { done: Math.min(workouts.length, done + legacyDone), goal: workouts.length };
+      }
+
       function weekGoalMet(week, cycle) {
-        return workouts.filter(function (workout) { return workout.type === "Vast"; })
-          .every(function (workout) { return isComplete(week, workout.id, cycle); });
+        var progress = weekProgress(week, cycle);
+        return progress.done >= progress.goal;
       }
 
       /* Aaneengesloten weken (t/m nu) waarin het weekdoel is gehaald. De lopende
@@ -629,12 +540,8 @@
         return streak;
       }
 
-      function getWeekCompletions(week) {
-        return workouts.filter(function (workout) { return isComplete(week, workout.id); });
-      }
-
       function nextWorkout(week) {
-        return workouts.find(function (workout) { return workout.type === "Vast" && !isComplete(week, workout.id); }) || workouts.find(function (workout) { return !isComplete(week, workout.id); }) || workouts[0];
+        return workouts.find(function (workout) { return !isComplete(week, workout.id); }) || workouts[0];
       }
 
       function replacedMealIndexes(dayIndex) {
@@ -824,7 +731,7 @@
         var form = isTestWeek
           ? "<div class=\"form-grid\"><label class=\"form-field\"><span class=\"form-label\">Aantal swings in 5 minuten (12 kg)</span><input class=\"form-control\" id=\"fitnessTestDistance\" type=\"number\" min=\"10\" max=\"500\" step=\"1\" inputmode=\"numeric\" value=\"" + (current ? current.distance : "") + "\"></label></div><div class=\"card-actions\"><button class=\"btn btn-primary\" type=\"button\" id=\"saveFitnessTest\" data-cycle=\"" + cycle + "\" data-week=\"" + week + "\">" + (current ? "Meting bijwerken" : "Meting opslaan") + "</button></div>"
           : "<p class=\"text-small text-muted\">Volgende meting in week " + (nextWeek || "1 van de volgende cyclus") + ".</p>";
-        host.innerHTML = "<h3>Conditiemeting</h3><p class=\"text-small text-muted\">Tel in week 1, 5 en 9 hoeveel swings (12 kg) je in 5 minuten haalt. Rust wanneer nodig en stop een blokje eerder als de vorm wegzakt.</p>" + form + history + "";
+        host.innerHTML = "<h3>Conditiemeting</h3><p class=\"text-small text-muted\">Tel in week 1, 5 en 9 hoeveel swings (12 kg) je in 5 minuten haalt. Doe de test in plaats van de swings in training B. Rust wanneer nodig en stop als de vorm wegzakt.</p>" + form + history + "";
       }
 
       function saveFitnessTest() {
@@ -863,7 +770,8 @@
             var day = record.day || String(record.date || "").slice(0, 10);
             return day >= startIso && day <= endIso;
           });
-          var core = workouts.filter(function (workout) { return workout.type === "Vast" && isComplete(week, workout.id, cycle); }).length;
+          var weekResult = weekProgress(week, cycle);
+          var core = weekResult.done;
           if (!sessions.length && !core && k !== absolute) continue;
           var average = function (key) {
             var values = sessions.map(function (record) { return safeNumber(record[key], null); }).filter(function (value) { return value !== null; });
@@ -875,7 +783,7 @@
           var weekWeights = state.weights.filter(function (entry) { return entry.date >= startIso && entry.date <= endIso; })
             .sort(function (a, b) { return a.date.localeCompare(b.date); });
           var weightDeltaWeek = weekWeights.length >= 2 ? weekWeights[weekWeights.length - 1].value - weekWeights[0].value : null;
-          var parts = ["trainingen " + core + "/3" + (sessions.length > core ? " (+" + (sessions.length - core) + " extra)" : "")];
+          var parts = ["trainingen " + core + "/" + weekResult.goal + (sessions.length > core ? " (+" + (sessions.length - core) + " extra)" : "")];
           if (rpe !== null) parts.push("gem. RPE " + rpe.toFixed(1).replace(".", ","));
           if (pain !== null) parts.push("kniepijn " + pain.toFixed(1).replace(".", ",") + "/10");
           if (weightDeltaWeek !== null) parts.push("gewicht " + (weightDeltaWeek > 0 ? "+" : "") + weightDeltaWeek.toFixed(1).replace(".", ",") + " kg");
@@ -917,14 +825,13 @@
         var week = currentProgramWeek();
         var cycle = currentProgramCycle();
         var phase = trainingPlanFor(week);
-        var completed = getWeekCompletions(week);
-        var coreDone = completed.filter(function (w) { return w.type === "Vast"; }).length;
+        var goal = weekProgress(week, cycle);
         var manualSessions = manualSessionsForCurrentWeek();
         var delta = weightDelta();
         var streak = currentStreak();
         var stats = [
           ["Programma", "Cyclus " + cycle + " · week " + week + "/12", phase.label],
-          ["Trainingen", coreDone + "/3", manualSessions.length ? manualSessions.length + " handmatig extra" : (completed.length > coreDone ? "+ optionele dag" : "vaste sessies")],
+          ["Trainingen", goal.done + "/" + goal.goal, manualSessions.length ? manualSessions.length + " handmatig extra" : "full body per week"],
           ["Gewichtstrend", (delta > 0 ? "+" : "") + delta.toFixed(1) + " kg", state.weights.length < 2 ? "eerste meetpunt" : "sinds de start"],
           ["Weekstreak", String(streak) + (streak === 1 ? " week" : " weken"), streak > 0 ? "weekdoel op rij gehaald" : "haal het weekdoel voor je streak"]
         ];
@@ -934,12 +841,12 @@
         root.querySelector("#weekContext").textContent = "Cyclus " + cycle + " · week " + week + " · " + phase.label + " · " + phase.detail;
 
         var next = nextWorkout(week);
-        var progress = Math.min(100, Math.round(coreDone / 3 * 100));
+        var progress = Math.min(100, Math.round(goal.done / goal.goal * 100));
         root.querySelector("#nextWorkoutCard").innerHTML =
           "<span class=\"viz-badge\">Volgende training</span>" +
           "<h2>" + escapeHtml(next.title) + "</h2>" +
           "<p>" + escapeHtml(next.description) + "</p>" +
-          "<div class=\"metric-pair text-small\"><span>Weekdoel</span><strong>" + coreDone + " van 3 voltooid</strong></div>" +
+          "<div class=\"metric-pair text-small\"><span>Weekdoel</span><strong>" + goal.done + " van " + goal.goal + " voltooid</strong></div>" +
           "<div class=\"progress-track\" role=\"img\" aria-label=\"" + progress + "% van het weekdoel voltooid\"><div class=\"progress-fill\" style=\"width:" + progress + "%\"></div></div>" +
           "<div class=\"card-actions\"><button class=\"btn btn-primary\" type=\"button\" data-start-workout=\"" + next.id + "\" data-week=\"" + week + "\">Start training</button><button class=\"btn\" type=\"button\" data-open-training>Bekijk programma</button></div>";
 
@@ -954,7 +861,7 @@
 
         var plannedOverview = workouts.map(function (workout) {
           var complete = isComplete(week, workout.id);
-          return "<li class=\"quick-item\"><div class=\"item-main\"><strong>" + workout.order + ". " + escapeHtml(workout.title) + "</strong><span>" + workout.duration + " min · " + workout.type + "</span></div><span class=\"viz-badge\">" + (complete ? "Voltooid" : "Gepland") + "</span></li>";
+          return "<li class=\"quick-item\"><div class=\"item-main\"><strong>" + workout.order + ". " + escapeHtml(workout.title) + "</strong><span>" + workoutMinutes(workout, week) + " min · " + workout.rpe + "</span></div><span class=\"viz-badge\">" + (complete ? "Voltooid" : "Gepland") + "</span></li>";
         }).join("");
         var manualOverview = manualSessions.map(function (record) {
           return "<li class=\"quick-item\"><div class=\"item-main\"><strong>Handmatig · " + escapeHtml(record.workoutTitle || "Training") + "</strong><span>" + safeNumber(record.duration, 0) + " min · " + safeNumber(record.completedExercises, 0) + " oefeningen</span></div><span class=\"viz-badge\">Gelogd</span></li>";
@@ -978,7 +885,7 @@
         var options = Object.keys(trainingSchedules).map(function (key) {
           return "<option value=\"" + key + "\"" + (key === selectedKey ? " selected" : "") + ">" + escapeHtml(trainingSchedules[key].label) + "</option>";
         }).join("");
-        root.querySelector("#trainingGuidance").innerHTML = "<article class=\"card\"><h3>Jouw weekindeling</h3><label class=\"form-field\"><span class=\"form-label\">Vaste trainingsdagen</span><select class=\"form-select\" id=\"trainingScheduleSelect\">" + options + "</select></label><ul class=\"quick-list\"><li class=\"quick-item\"><span>" + schedule.days[0] + "</span><strong>Kracht A</strong></li><li class=\"quick-item\"><span>" + schedule.days[1] + "</span><strong>Conditie + circuit</strong></li><li class=\"quick-item\"><span>" + schedule.days[2] + "</span><strong>Kracht B</strong></li><li class=\"quick-item\"><span>Optioneel: " + schedule.optional + "</span><strong>Rustige duurtraining</strong></li></ul></article><article class=\"card\"><h3>Wanneer opbouwen?</h3><ol class=\"text-small\"><li>Haal eerst alle sets aan de bovenkant van de herhalingsrange met RPE 7 of lager.</li><li>Alleen opbouwen als de knie tijdens de training maximaal 3/10 blijft en de volgende ochtend terug is op het oude niveau.</li><li>Verhoog daarna één ding: het kleinste gewichtsstapje óf 1–2 herhalingen; bij cardio maximaal 2–3 minuten per week.</li><li>Bij nieuwe zwelling, instabiliteit, blokkeren of pijn boven 4/10: stop de sprongen en verlaag de omvang.</li></ol><p class=\"callout text-small\">Conditiemeting: tel in week 1, 5 en 9 hoeveel swings (12 kg) je in 5 minuten haalt \u2014 zelfde kettlebell, zelfde rustregels.</p><div class=\"card-actions\"><button class=\"btn\" type=\"button\" id=\"exportCalendar\"><i data-lucide=\"calendar\" aria-hidden=\"true\"></i>Zet trainingsdagen in je agenda</button></div></article>";
+        root.querySelector("#trainingGuidance").innerHTML = "<article class=\"card\"><h3>Jouw weekindeling</h3><label class=\"form-field\"><span class=\"form-label\">Vaste trainingsdagen</span><select class=\"form-select\" id=\"trainingScheduleSelect\">" + options + "</select></label><ul class=\"quick-list\">" + workouts.map(function (workout, index) { return "<li class=\"quick-item\"><span>" + schedule.days[index] + "</span><strong>" + escapeHtml(workout.title) + "</strong></li>"; }).join("") + "</ul><p class=\"callout text-small\">Je traint om de dag. Alleen " + schedule.days[3].toLowerCase() + " en " + schedule.days[0].toLowerCase() + " volgen op elkaar; daarom is training D de lichtste. De tijden gelden bij " + Program.REST_SECONDS + " seconden rust tussen de sets.</p></article><article class=\"card\"><h3>Wanneer opbouwen?</h3><ol class=\"text-small\"><li>Haal eerst alle sets aan de bovenkant van de herhalingsrange met RPE 7 of lager.</li><li>Alleen opbouwen als de knie tijdens de training maximaal 3/10 blijft en de volgende ochtend terug is op het oude niveau.</li><li>Verhoog daarna één ding: 1–2 herhalingen erbij, of de volgende kettlebell (12, 16 en dan 20 kg) met de onderkant van de herhalingsrange. Squats blijven op 12 kg vanwege je knie.</li><li>Bij nieuwe zwelling, instabiliteit, blokkeren of pijn boven 4/10: stop met swings en verlaag het gewicht.</li><li>Is een oefening nieuw voor je? Begin dan met 12 kg, ook als het richtgewicht hoger is.</li></ol><p class=\"callout text-small\">Conditiemeting: tel in week 1, 5 en 9 hoeveel swings (12 kg) je in 5 minuten haalt \u2014 doe dat in plaats van de swings in training B.</p><div class=\"card-actions\"><button class=\"btn\" type=\"button\" id=\"exportCalendar\"><i data-lucide=\"calendar\" aria-hidden=\"true\"></i>Zet trainingsdagen in je agenda</button></div></article>";
       }
 
       function latestWorkoutRecord(workoutId) {
@@ -995,14 +902,12 @@
         var best = null;
         state.workoutHistory.forEach(function (record) {
           if (record.manual === true || !record.logs) return;
-          var workout = workouts.find(function (item) { return item.id === record.workoutId; });
-          if (!workout) return;
-          workout.exercises(safeNumber(record.week, 1)).forEach(function (exercise, index) {
+          (record.exerciseNames || []).forEach(function (plannedName, index) {
             var log = record.logs[index];
             if (!log) return;
             /* Match op de werkelijk uitgevoerde oefening: een gewicht dat op een
                alternatief is gelogd telt niet als record van de geplande oefening. */
-            var performedName = log.alternative || exercise[0];
+            var performedName = log.alternative || plannedName;
             if (performedName !== exerciseName) return;
             var weight = Number(log.weight);
             if (Number.isFinite(weight) && weight > 0 && (best === null || weight > best)) best = weight;
@@ -1013,7 +918,7 @@
 
       function detectPersonalRecords(workout, week, logs) {
         if (!workout) return [];
-        var names = workout.exercises(safeNumber(week, 1)).map(function (exercise) { return exercise[0]; });
+        var names = exercisesFor(workout, safeNumber(week, 1)).map(function (exercise) { return exercise[0]; });
         var records = [];
         Object.keys(logs).forEach(function (key) {
           var index = Math.round(safeNumber(key, -1));
@@ -1028,12 +933,10 @@
       }
 
       function previousLogForExercise(workoutId, exerciseName) {
-        var workout = workouts.find(function (item) { return item.id === workoutId; });
-        if (!workout) return null;
         for (var i = state.workoutHistory.length - 1; i >= 0; i--) {
           var record = state.workoutHistory[i];
           if (record.workoutId !== workoutId || record.manual === true || !record.logs) continue;
-          var names = workout.exercises(safeNumber(record.week, 1)).map(function (item) { return item[0]; });
+          var names = record.exerciseNames || [];
           var log = null;
           for (var position = 0; position < names.length; position++) {
             var candidate = record.logs[position];
@@ -1049,42 +952,8 @@
         return null;
       }
 
-      /* Uitvoeringsinstructies per oefening: korte stappen met kniebewuste
-         aandachtspunten. "zoek" stuurt de YouTube-zoekopdracht; zoeklinks blijven
-         werken, in tegenstelling tot vaste video-ID's. */
-      var exerciseGuides = {
-        "Kettlebell deadlift": { zoek: "kettlebell deadlift techniek", stappen: ["Zet de kettlebell tussen je voeten, voeten op heupbreedte.", "Duw je heupen naar achteren en houd je rug lang; pak het handvat met twee handen.", "Sta op door de heupen naar voren te duwen; de knie\u00ebn buigen maar licht.", "Zet de kettlebell gecontroleerd terug via dezelfde weg."], let_op: "Dit is een heupbeweging, geen squat: hoe minder kniebuiging, hoe knievriendelijker. Bouw op van 16 naar 20 kg." },
-        "Kettlebell swing": { zoek: "kettlebell swing techniek beginners", stappen: ["Start als de deadlift: heupen naar achteren, rug lang.", "Zwiep de kettlebell met een krachtige heupstrekking tot borsthoogte; de armen sturen alleen.", "Laat hem tussen de bovenbenen terugzwaaien en vang de beweging op met de heupen, niet met de knie\u00ebn.", "Houd de romp aangespannen en de hakken op de vloer."], let_op: "Voelt de knie de landing? Maak de zwaai kleiner of wissel naar deadlifts in vlot tempo. Start met 12 kg." },
-        "Goblet box squat": { zoek: "goblet box squat techniek", stappen: ["Houd de kettlebell (12 kg) met twee handen tegen je borst.", "Zak rustig naar achteren tot je het bankje licht raakt; knie\u00ebn volgen de tenen.", "Sta op via je hakken zonder voorover te vallen."], let_op: "Het bankje bepaalt je veilige diepte; ga niet dieper dan pijnvrij kan." },
-        "Eenarmige kettlebell row": { zoek: "one arm kettlebell row techniek", stappen: ["Steun met \u00e9\u00e9n hand en knie op een bankje; andere voet stevig op de vloer.", "Trek de kettlebell naar je heup terwijl je schouderblad naar achteren zakt.", "Laat hem langzaam zakken tot een lichte rek; houd de romp stil."], let_op: "Trek vanuit de rug, niet vanuit de nek; niet met de romp meedraaien." },
-        "Voorovergebogen kettlebell row": { zoek: "bent over kettlebell row twee handen", stappen: ["Kantel met een lange rug voorover vanuit de heupen, knie\u00ebn licht gebogen.", "Pak de kettlebell met twee handen en trek hem naar je onderbuik.", "Zak langzaam terug en houd de rug de hele set lang."], let_op: "Voel je dit in je onderrug? Kantel minder ver voorover of kies de eenarmige variant met steun." },
-        "Vloer-drukken met kettlebell": { zoek: "kettlebell floor press techniek", stappen: ["Lig op je rug met gebogen knie\u00ebn; houd de kettlebell met de bal aan de buitenkant van je pols.", "Druk hem gecontroleerd omhoog tot je arm bijna gestrekt is.", "Laat je bovenarm zacht op de vloer terugkomen en druk opnieuw; wissel per set van arm."], let_op: "De vloer beschermt je schouder \u2014 laat de elleboog nooit hard neerkomen." },
-        "Glute bridge met kettlebell": { zoek: "glute bridge kettlebell techniek", stappen: ["Lig op je rug met gebogen knie\u00ebn en leg de kettlebell (met handdoek) op je heupen.", "Duw je heupen omhoog vanuit je hakken tot een rechte lijn van knie tot schouder.", "Knijp bovenaan \u00e9\u00e9n tel de bilspieren aan en zak langzaam terug."], let_op: "Duw niet verder omhoog dan je onderrug prettig vindt." },
-        "Glute bridge": { zoek: "glute bridge techniek", stappen: ["Lig op je rug met gebogen knie\u00ebn en voeten plat op de vloer.", "Duw je heupen omhoog vanuit je hakken tot een rechte lijn van knie tot schouder.", "Houd bovenaan kort vast en zak langzaam weer terug."], let_op: "Duw niet verder omhoog dan je onderrug prettig vindt." },
-        "Suitcase carry": { zoek: "suitcase carry techniek", stappen: ["Til \u00e9\u00e9n kettlebell (16\u201320 kg) op zoals een koffer en sta rechtop.", "Loop rustig rechte lijntjes of blijf staan; schouders laag en gelijk.", "Wissel na de tijd van hand."], let_op: "Niet opzij hangen: je buikspieren houden je recht \u2014 dat is precies de oefening." },
-        "Kettlebell halo": { zoek: "kettlebell halo techniek", stappen: ["Houd de kettlebell (12 kg) ondersteboven bij de hoorns voor je borst.", "Cirkel hem rustig en dichtbij rond je hoofd; ellebogen wijzen omlaag.", "Wissel na de herhalingen van richting."], let_op: "Klein en rustig cirkelen; de romp blijft stil." },
-        "Opdrukken (verhoogd of op de vloer)": { zoek: "push up progressie techniek", stappen: ["Zet je handen iets breder dan schouderbreedte op een verhoging of de vloer.", "Maak \u00e9\u00e9n rechte lijn van hoofd tot hielen en span buik en billen aan.", "Zak met de borst richting steun en druk jezelf rustig terug omhoog.", "Hoe hoger de steun, hoe lichter; op de vloer is het zwaarst."], let_op: "Zakt je heup door? Kies een hogere steun of de variant op de knie\u00ebn." },
-        "Incline push-up": { zoek: "incline push up techniek", stappen: ["Zet je handen iets breder dan schouderbreedte op een bankje.", "Maak je lichaam \u00e9\u00e9n rechte lijn van hoofd tot hielen.", "Zak met de borst richting het bankje en duw jezelf rustig terug omhoog."], let_op: "Span buik en billen aan zodat je heupen niet doorzakken." },
-        "Box squat": { zoek: "box squat lichaamsgewicht techniek", stappen: ["Ga voor een bankje staan, voeten op heupbreedte en tenen licht naar buiten.", "Zak gecontroleerd naar achteren tot je het bankje licht raakt (niet ploffen).", "Sta krachtig op via je hakken; adem in bij het zakken, uit bij het opstaan."], let_op: "Kies de hoogte van het bankje zo dat je knie prettig blijft." },
-        "Staande kuitheffing": { zoek: "staande kuitheffing calf raise techniek", stappen: ["Sta rechtop met lichte steun aan een muur of stoel.", "Duw je rustig omhoog op je tenen en houd bovenaan \u00e9\u00e9n tel vast.", "Zak langzaam door de volledige comfortabele uitslag terug."], let_op: "Langzaam zakken traint de kuit het meest; geen verende beweging." },
-        "Plank": { zoek: "plank techniek beginners", stappen: ["Steun op onderarmen en knie\u00ebn of tenen; ellebogen onder de schouders.", "Maak \u00e9\u00e9n rechte lijn en span buik en billen licht aan.", "Blijf rustig doorademen tot de tijd om is."], let_op: "Zakt je heup door of ga je hangen? Kies dan de variant op de knie\u00ebn." },
-        "Dead bug": { zoek: "dead bug oefening techniek", stappen: ["Lig op je rug met armen omhoog en knie\u00ebn boven de heupen.", "Strek langzaam \u00e9\u00e9n arm en het tegenovergestelde been richting de vloer.", "Houd je onderrug licht tegen de vloer gedrukt en wissel van kant."], let_op: "Komt je onderrug los? Maak de beweging kleiner." },
-        "Balans met lichte steun": { zoek: "balansoefening \u00e9\u00e9n been fysio", stappen: ["Sta naast een stoel of muur en houd zo nodig \u00e9\u00e9n hand licht vast.", "Til \u00e9\u00e9n voet iets van de vloer en houd de standknie licht gebogen.", "Houd je heupen recht en je blik op een vast punt."], let_op: "Bouw af van hand vasthouden naar \u00e9\u00e9n vinger naar los." },
-        "Verhoogde walk-out": { zoek: "walk out oefening techniek", stappen: ["Zet je handen op een hoog bankje en loop met je handen stap voor stap naar voren.", "Eindig in een schuine plankpositie en loop rustig weer terug.", "Houd je buik aangespannen zodat je rug niet doorzakt."], let_op: "Herstelstand: geen sprong en geen tempo \u2014 controle staat voorop." },
-        "Verhoogde step-back burpee": { zoek: "burpee step back techniek", stappen: ["Zet je handen op een hoog bankje en stap \u00e9\u00e9n voor \u00e9\u00e9n naar achteren tot een schuine plank.", "Stap weer in en kom rechtop.", "Sluit desgewenst af met een klein, zacht sprongetje."], let_op: "Stil en zacht landen; geen diepe squat of snelle draai." },
-        "Verhoogde step-back burpee zonder sprong": { zoek: "burpee step back zonder sprong", stappen: ["Handen op een hoog bankje, stap \u00e9\u00e9n voor \u00e9\u00e9n terug tot een schuine plank.", "Stap rustig weer in en sta volledig op zonder sprong."], let_op: "Deze variant is bewust sprongvrij: houd het tempo laag." },
-        "Step-back burpee met klein sprongetje": { zoek: "burpee step back techniek", stappen: ["Stap vanuit stand \u00e9\u00e9n voor \u00e9\u00e9n terug tot een plankpositie.", "Stap weer in en sluit af met een klein, laag sprongetje.", "Land zacht en stil met licht gebogen knie\u00ebn."], let_op: "Geen diepe squat of snelle draaibeweging na de landing." },
-        "Kleine tweebenige sprongen": { zoek: "pogo hops kleine sprongen techniek", stappen: ["Spring laag en ritmisch met beide voeten tegelijk.", "Land zacht op de voorvoeten met licht gebogen knie\u00ebn.", "Houd het contact met de grond kort maar de landing stil."], let_op: "Voelt de knie niet rustig? Sla de sprongen over en kies de walk-out." },
-        "Kettlebell-conditie": { zoek: "kettlebell swing intervallen conditie", stappen: ["Wissel 30 seconden swings met 12 kg af met 60\u201390 seconden rustig marcheren.", "Houd de swings technisch: stop een blokje eerder als de vorm wegzakt.", "Richt op RPE 6: stevig, maar praten in korte zinnen moet lukken."], let_op: "De heupen doen het werk; wordt de knie of onderrug gevoelig, verleng dan de marcheerblokken." },
-        "Wandelen in rustig tempo": { zoek: "zone 2 wandelen duurtraining", stappen: ["Kies een tempo waarbij je moeiteloos kunt blijven praten (RPE 4\u20135).", "Houd het tempo gelijkmatig en kies vlak terrein."], let_op: "Duurwerk hoort licht te voelen \u2014 sneller is hier niet beter." },
-        "Warming-up": { zoek: "warming up thuis zonder apparaat", stappen: ["Marcheer 2\u20133 minuten op de plaats en maak ruime armzwaaien.", "Sluit af met rustige halo's of lichte swings met 12 kg tot je licht begint te zweten."], let_op: "Een warme knie beweegt soepeler: sla dit nooit over." },
-        "Cooling-down": { zoek: "cooling down na krachttraining", stappen: ["Beweeg 5 minuten rustig door: nawandelen en losschudden.", "Adem bewust rustig uit en laat de hartslag zakken."], let_op: "" },
-        "Mobiliteit": { zoek: "mobiliteit heup kuit oefeningen", stappen: ["Doe rustige heupcirkels, kuitrek en bovenbeenzwaaien.", "Beweeg door de pijnvrije uitslag, zonder te veren."], let_op: "Mobiliteit is bedoeld als onderhoud, niet als rek-record." },
-        "Circuit": { zoek: "circuittraining uitleg beginners", stappen: ["Doe de oefeningen na elkaar in een rustig, beheerst tempo.", "Rust 60\u201390 seconden na elke ronde.", "Kwaliteit gaat boven snelheid: stop een ronde eerder als de vorm wegzakt."], let_op: "" }
-      };
-
       function exerciseGuideHtml(name) {
-        var guide = exerciseGuides[name];
+        var guide = Program.guides[name];
         var query = encodeURIComponent(((guide && guide.zoek) || name) + " uitvoering");
         var video = "<a class=\"exercise-video-link\" href=\"https://www.youtube.com/results?search_query=" + query + "\" target=\"_blank\" rel=\"noopener\">Bekijk video's op YouTube</a>";
         var body = guide
@@ -1095,11 +964,7 @@
       }
 
       function alternativesFor(exerciseName) {
-        var alternatives = exerciseAlternatives[exerciseName] || [];
-        if (state.coaching.mode === "recover") {
-          return alternatives.filter(function (alternative) { return alternative.toLowerCase().indexOf("sprong") === -1; });
-        }
-        return alternatives;
+        return Program.alternatives[exerciseName] || [];
       }
 
       function exerciseProgressionAdvice(workoutId, exerciseIndex, exercise) {
@@ -1107,12 +972,16 @@
         if (!previous || !previous.logs || !previous.logs[exerciseIndex]) return "Eerste meting: noteer wat je vandaag werkelijk uitvoert.";
         var log = previous.logs[exerciseIndex];
         var type = exerciseLogType(exercise);
-        if (previous.kneePain > 4) return "Vorige keer reageerde je knie: kies minder weerstand of een kleinere bewegingsuitslag.";
-        if (previous.rpe >= 8) return "Vorige keer was zwaar: houd de belasting gelijk of verlaag ongeveer 10%.";
-        if (type === "strength" && safeNumber(log.reps, 0) >= 12 && previous.rpe <= 7) {
-          return safeNumber(log.weight, 0) > 0 ? "Doel: verhoog maximaal 2,5 kg en blijf technisch netjes." : "Doel: kies een iets moeilijkere variant of voeg 1–2 herhalingen toe.";
+        if (previous.kneePain > 4) return "Vorige keer reageerde je knie: kies een lichtere kettlebell of een kleinere bewegingsuitslag.";
+        if (previous.rpe >= 8) return "Vorige keer was zwaar: houd de belasting gelijk of pak een lichtere kettlebell.";
+        var topOfRange = Program.topOfRange(exercise[1]);
+        if (type === "strength" && topOfRange && safeNumber(log.reps, 0) >= topOfRange && previous.rpe <= 7) {
+          var name = log.alternative || exercise[0];
+          if (/squat/i.test(name)) return "Doel: blijf op 12 kg vanwege je knie en zak langzamer.";
+          if (safeNumber(log.weight, 0) >= 20) return "Doel: blijf op 20 kg en voeg 1–2 herhalingen toe.";
+          return "Doel: pak de volgende kettlebell (12, 16 of 20 kg) en begin weer onderaan de herhalingsrange.";
         }
-        if (type === "cardio" && previous.rpe <= 6) return "Doel: voeg maximaal 2–3 minuten toe als je knie rustig blijft.";
+        if (type === "cardio") return "";
         return "Doel: herhaal de vorige belasting en verbeter controle en techniek.";
       }
 
@@ -1139,14 +1008,14 @@
         root.querySelector("#workoutGrid").innerHTML = workouts.map(function (workout) {
           var complete = isComplete(week, workout.id);
           var latest = latestWorkoutRecord(workout.id);
-          var exercises = workout.exercises(week);
+          var exercises = exercisesFor(workout, week);
           var list = exercises.map(function (exercise) {
             var alternatives = alternativesFor(exercise[0]);
             var alternativeText = alternatives.length ? " Alternatief: " + alternatives.join(" of ") + "." : "";
             return "<li class=\"exercise-item\"><div class=\"item-main\"><strong>" + escapeHtml(exercise[0]) + "</strong><span class=\"text-small\">" + escapeHtml(exercise[2] + alternativeText) + "</span>" + exerciseGuideHtml(exercise[0]) + "</div><span class=\"item-value\">" + escapeHtml(exercise[1]) + "</span></li>";
           }).join("");
           var latestNote = latest ? "<p class=\"callout text-small\"><strong>Laatste advies:</strong> " + escapeHtml(latest.advice || workoutAdvice(latest)) + "</p>" : "";
-          return "<article class=\"card workout-card\"><header><div><h3>" + workout.order + ". " + escapeHtml(workout.title) + "</h3><p class=\"text-muted\">" + escapeHtml(workout.description) + "</p></div><span class=\"viz-badge\">" + workout.type + "</span></header><div class=\"workout-meta\"><span class=\"viz-badge\">" + workout.duration + " min</span><span class=\"viz-badge\">RPE 4–7</span></div><details><summary>Bekijk oefeningen</summary><ul class=\"exercise-list\">" + list + "</ul></details>" + latestNote + "<div class=\"card-actions\"><button class=\"btn " + (complete ? "" : "btn-primary") + "\" type=\"button\" data-start-workout=\"" + workout.id + "\" data-week=\"" + week + "\">" + (complete ? "Opnieuw uitvoeren" : "Start training") + "</button>" + (complete ? "<span class=\"viz-badge\">Voltooid</span>" : "") + "</div></article>";
+          return "<article class=\"card workout-card\"><header><div><h3>" + workout.order + ". " + escapeHtml(workout.title) + "</h3><p class=\"text-muted\">" + escapeHtml(workout.description) + "</p></div></header><div class=\"workout-meta\"><span class=\"viz-badge\">" + "± " + workoutMinutes(workout, week) + " min</span><span class=\"viz-badge\">" + workout.rpe + "</span></div><details><summary>Bekijk oefeningen</summary><ul class=\"exercise-list\">" + list + "</ul></details>" + latestNote + "<div class=\"card-actions\"><button class=\"btn " + (complete ? "" : "btn-primary") + "\" type=\"button\" data-start-workout=\"" + workout.id + "\" data-week=\"" + week + "\">" + (complete ? "Opnieuw uitvoeren" : "Start training") + "</button>" + (complete ? "<span class=\"viz-badge\">Voltooid</span>" : "") + "</div></article>";
         }).join("");
         renderActiveSession();
       }
@@ -1182,7 +1051,7 @@
         root.querySelector("#manualWorkoutDate").value = record ? (record.day || String(record.date).slice(0, 10)) : currentTodayIso();
         root.querySelector("#manualWorkoutTitle").value = record ? (record.workoutTitle || "Handmatige training") : "Handmatige training";
         root.querySelector("#manualWorkoutType").value = record && record.manualType ? record.manualType : "Gemengd";
-        root.querySelector("#manualWorkoutDuration").value = record ? safeNumber(record.duration, 45) : 45;
+        root.querySelector("#manualWorkoutDuration").value = record ? safeNumber(record.duration, 25) : 25;
         root.querySelector("#manualWorkoutRpe").value = record ? safeNumber(record.rpe, 6) : 6;
         root.querySelector("#manualWorkoutKnee").value = record ? safeNumber(record.kneePain, 0) : 0;
         var known = Array.from(root.querySelectorAll("[data-manual-exercise]")).map(function (checkbox) { return checkbox.value; });
@@ -1296,8 +1165,8 @@
           host.innerHTML = "";
           return;
         }
-        var exercises = workout.exercises(activeSession.week);
-        host.innerHTML = "<article class=\"card active-session\"><span class=\"viz-badge\">Training actief</span><h3>" + escapeHtml(workout.title) + "</h3><div class=\"session-clock\" id=\"sessionClock\">00:00</div><p class=\"text-small text-muted\">Vink iedere oefening af en registreer je werkelijke prestatie. Waarde 0 kg betekent lichaamsgewicht.</p><div>" + exercises.map(function (exercise, index) {
+        var exercises = exercisesFor(workout, activeSession.week);
+        host.innerHTML = "<article class=\"card active-session\"><span class=\"viz-badge\">Training actief</span><h3>" + escapeHtml(workout.title) + "</h3><div class=\"session-clock\" id=\"sessionClock\">00:00</div><p class=\"text-small text-muted\">Vink iedere oefening af en registreer je werkelijke prestatie. Rust ongeveer " + Program.REST_SECONDS + " seconden tussen de sets.</p><div>" + exercises.map(function (exercise, index) {
           var checked = activeSession.checked.indexOf(index) !== -1;
           var log = activeSession.logs[index] || {};
           var previous = previousLogForExercise(activeSession.workoutId, exercise[0]);
@@ -1311,7 +1180,7 @@
           var alternatives = alternativesFor(exercise[0]);
           var alternativeField = alternatives.length ? "<label class=\"form-label exercise-alternative\">Knievriendelijk alternatief<select class=\"form-select\" data-session-alternative=\"" + index + "\"><option value=\"\">Geplande oefening</option>" + alternatives.map(function (alternative) { return "<option value=\"" + escapeHtml(alternative) + "\"" + (log.alternative === alternative ? " selected" : "") + ">" + escapeHtml(alternative) + "</option>"; }).join("") + "</select></label>" : "";
           return "<div class=\"session-block\"><div class=\"session-exercise" + (checked ? " is-done" : "") + "\"><input class=\"form-check-input\" type=\"checkbox\" aria-label=\"" + escapeHtml(exercise[0]) + " voltooid\" data-session-check=\"" + index + "\"" + (checked ? " checked" : "") + "><span class=\"session-label\"><strong>" + escapeHtml(log.alternative || exercise[0]) + "</strong><span class=\"text-small text-muted\">" + (log.alternative ? "In plaats van " + escapeHtml(exercise[0]) + ". " : "") + escapeHtml(exercise[2]) + "</span></span><span class=\"viz-badge\">" + escapeHtml(exercise[1]) + "</span></div>" + exerciseGuideHtml(log.alternative || exercise[0]) + previousHint + "<div class=\"session-log-grid\">" + fields + alternativeField + "<span class=\"exercise-advice text-small\">" + escapeHtml(exerciseProgressionAdvice(workout.id, index, exercise)) + "</span></div></div>";
-        }).join("") + "</div><div class=\"form-grid\"><label class=\"form-field\"><span class=\"form-label\">Ervaren zwaarte (RPE): <output id=\"sessionRpeValue\">" + activeSession.rpe + "</output>/10</span><input class=\"form-range\" id=\"sessionRpe\" type=\"range\" min=\"1\" max=\"10\" value=\"" + activeSession.rpe + "\"></label><label class=\"form-field\"><span class=\"form-label\">Knieklachten: <output id=\"sessionKneeValue\">" + activeSession.kneePain + "</output>/10</span><input class=\"form-range\" id=\"sessionKnee\" type=\"range\" min=\"0\" max=\"10\" value=\"" + activeSession.kneePain + "\"></label></div><div class=\"card-actions session-actions\"><button class=\"btn btn-primary\" type=\"button\" id=\"completeWorkout\">Training afronden</button><button class=\"btn\" type=\"button\" id=\"restButton\">Start rust</button><label class=\"form-label rest-duration\"><span class=\"sr-only\">Rustduur</span><select class=\"form-select\" id=\"restDurationSelect\" aria-label=\"Rustduur in seconden\">" + [60, 90, 120].concat([60, 90, 120].indexOf(state.restDuration) === -1 ? [state.restDuration] : []).sort(function (a, b) { return a - b; }).map(function (seconds) { return "<option value=\"" + seconds + "\"" + (seconds === state.restDuration ? " selected" : "") + ">" + seconds + " s</option>"; }).join("") + "</select></label><span class=\"rest-clock\" id=\"restClock\"></span><button class=\"btn btn-danger\" type=\"button\" id=\"cancelWorkout\">Stop zonder opslaan</button></div></article>";
+        }).join("") + "</div><div class=\"form-grid\"><label class=\"form-field\"><span class=\"form-label\">Ervaren zwaarte (RPE): <output id=\"sessionRpeValue\">" + activeSession.rpe + "</output>/10</span><input class=\"form-range\" id=\"sessionRpe\" type=\"range\" min=\"1\" max=\"10\" value=\"" + activeSession.rpe + "\"></label><label class=\"form-field\"><span class=\"form-label\">Knieklachten: <output id=\"sessionKneeValue\">" + activeSession.kneePain + "</output>/10</span><input class=\"form-range\" id=\"sessionKnee\" type=\"range\" min=\"0\" max=\"10\" value=\"" + activeSession.kneePain + "\"></label></div><div class=\"card-actions session-actions\"><button class=\"btn btn-primary\" type=\"button\" id=\"completeWorkout\">Training afronden</button><button class=\"btn\" type=\"button\" id=\"restButton\">Start rust</button><label class=\"form-label rest-duration\"><span class=\"sr-only\">Rustduur</span><select class=\"form-select\" id=\"restDurationSelect\" aria-label=\"Rustduur in seconden\">" + [45, 60, 90, 120].concat([45, 60, 90, 120].indexOf(state.restDuration) === -1 ? [state.restDuration] : []).sort(function (a, b) { return a - b; }).map(function (seconds) { return "<option value=\"" + seconds + "\"" + (seconds === state.restDuration ? " selected" : "") + ">" + seconds + " s</option>"; }).join("") + "</select></label><span class=\"rest-clock\" id=\"restClock\"></span><button class=\"btn btn-danger\" type=\"button\" id=\"cancelWorkout\">Stop zonder opslaan</button></div></article>";
         updateSessionClocks();
       }
 
@@ -1380,7 +1249,7 @@
       function startRest() {
         clearInterval(restTicker);
         ensureRestAudio();
-        var duration = Math.min(300, Math.max(30, Math.round(safeNumber(state.restDuration, 60))));
+        var duration = Math.min(300, Math.max(30, Math.round(safeNumber(state.restDuration, Program.REST_SECONDS))));
         restEndsAt = Date.now() + duration * 1000;
         restSignalled = false;
         announceRest("Rustpauze gestart: " + duration + " seconden.");
@@ -1402,9 +1271,9 @@
           if (activeSession.logs && activeSession.logs[index]) completedLogs[index] = JSON.parse(JSON.stringify(activeSession.logs[index]));
         });
         var completedDay = currentTodayIso();
-        var totalExercises = workout ? workout.exercises(activeSession.week).length : activeSession.checked.length;
+        var totalExercises = workout ? exercisesFor(workout, activeSession.week).length : activeSession.checked.length;
         var countsForWeek = activeSession.checked.length >= completionThreshold(totalExercises);
-        var record = { id: String(Date.now()), date: new Date().toISOString(), day: completedDay, workoutId: activeSession.workoutId, workoutTitle: workout ? workout.title : activeSession.workoutId, week: activeSession.week, cycle: activeSession.cycle || currentProgramCycle(), duration: elapsed, completedExercises: activeSession.checked.length, totalExercises: totalExercises, countsForWeek: countsForWeek, logs: completedLogs, rpe: safeNumber(activeSession.rpe, 6), kneePain: safeNumber(activeSession.kneePain, 0) };
+        var record = { id: String(Date.now()), date: new Date().toISOString(), day: completedDay, workoutId: activeSession.workoutId, workoutTitle: workout ? workout.title : activeSession.workoutId, week: activeSession.week, cycle: activeSession.cycle || currentProgramCycle(), duration: elapsed, exerciseNames: workout ? exercisesFor(workout, activeSession.week).map(function (exercise) { return exercise[0]; }) : [], completedExercises: activeSession.checked.length, totalExercises: totalExercises, countsForWeek: countsForWeek, logs: completedLogs, rpe: safeNumber(activeSession.rpe, 6), kneePain: safeNumber(activeSession.kneePain, 0) };
         record.advice = workoutAdvice(record);
         var personalRecords = detectPersonalRecords(workout, activeSession.week, completedLogs);
         if (personalRecords.length) record.prs = personalRecords.map(function (item) { return item.name; });
@@ -2072,18 +1941,17 @@
       function strengthSeries() {
         var series = {};
         state.workoutHistory.forEach(function (record) {
-          var workout = workouts.find(function (item) { return item.id === record.workoutId; });
-          if (!workout || !record.logs) return;
-          var exercises = workout.exercises(record.week || 1);
+          if (!record.logs) return;
+          var names = record.exerciseNames || [];
           Object.keys(record.logs).forEach(function (indexKey) {
             var log = record.logs[indexKey] || {};
             var weight = safeNumber(log.weight, 0);
             var index = safeNumber(indexKey, -1);
-            if (weight <= 0 || !exercises[index]) return;
+            if (weight <= 0 || !names[index]) return;
             /* Groepeer op de werkelijk uitgevoerde oefening: gewichten van een
                alternatief horen niet in de grafiek van de geplande oefening. */
-            var label = log.alternative || exercises[index][0];
-            var key = record.workoutId + "::" + label;
+            var label = log.alternative || names[index];
+            var key = label;
             if (!series[key]) series[key] = { label: label, points: [] };
             series[key].points.push({ date: record.day || String(record.date).slice(0, 10), value: weight });
           });
@@ -2142,8 +2010,8 @@
         var coreIds = {};
         workoutsBeforeCheck.forEach(function (record) {
           var day = record.day || String(record.date).slice(0, 10);
-          var workout = workouts.find(function (item) { return item.id === record.workoutId; });
-          if (workout && workout.type === "Vast" && recordCountsForWeek(record) && new Date(day + "T12:00:00") >= periodStart) coreIds[record.workoutId] = true;
+          var isCore = Program.LEGACY_CORE_IDS.indexOf(record.workoutId) !== -1 || workouts.some(function (item) { return item.id === record.workoutId; });
+          if (isCore && recordCountsForWeek(record) && new Date(day + "T12:00:00") >= periodStart) coreIds[record.workoutId] = true;
         });
         var coreDone = Object.keys(coreIds).length;
         var recentRpe = workoutsBeforeCheck.slice(-3).map(function (record) { return safeNumber(record.rpe, 0); }).filter(Boolean);
@@ -2155,17 +2023,17 @@
         if (values.swelling || values.instability || values.knee > 4) {
           mode = "recover";
           title = "Herstelweek activeren";
-          message = "De trainingsomvang wordt ongeveer 20% lager. Vermijd impact en laat aanhoudende zwelling, blokkeren of instabiliteit beoordelen.";
+          message = "Je trainingen gaan terug naar twee sets met licht gewicht. Vermijd impact en laat aanhoudende zwelling, blokkeren of instabiliteit beoordelen.";
           status = "red";
         } else if (values.energy <= 4 || values.sleep <= 4 || avgRpe >= 8) {
           mode = "recover";
           title = "Tijdelijk rustiger trainen";
-          message = "Je herstel blijft achter. De app verlaagt sets, circuits en conditieminuten totdat je volgende weekcheck beter is.";
+          message = "Je herstel blijft achter. De app verlaagt sets en gewicht totdat je volgende weekcheck beter is.";
           status = "orange";
         } else if (coreDone >= 3 && values.energy >= 6 && values.sleep >= 6 && values.knee <= 2) {
           mode = "progress";
           title = "Klaar om rustig op te bouwen";
-          message = "Je herstel en regelmaat zijn goed. Verhoog per training slechts één onderdeel: maximaal 2,5 kg, 1–2 herhalingen of 2–3 minuten cardio.";
+          message = "Je herstel en regelmaat zijn goed. Verhoog per training slechts één onderdeel: 1–2 herhalingen erbij of de volgende kettlebell.";
           status = "green";
         }
 
@@ -2801,7 +2669,7 @@
           return;
         }
         if (event.target.id === "restDurationSelect") {
-          state.restDuration = Math.min(300, Math.max(30, Math.round(safeNumber(event.target.value, 60))));
+          state.restDuration = Math.min(300, Math.max(30, Math.round(safeNumber(event.target.value, Program.REST_SECONDS))));
           saveState();
           return;
         }

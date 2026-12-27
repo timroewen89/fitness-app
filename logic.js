@@ -50,9 +50,9 @@
 
   function exerciseFields(exercise) {
     var type = exerciseLogType(exercise);
-    if (type === "cardio") return [["minutes", "Minuten", "1"], ["distance", "Afstand (km)", "0.1"]];
+    if (type === "cardio") return [["minutes", "Minuten", "1"]];
     if (type === "rounds") return [["rounds", "Rondes", "1"]];
-    if (type === "timed") return [["sets", "Sets", "1"], ["seconds", "Seconden", "1"]];
+    if (type === "timed") return [["sets", "Sets", "1"], ["seconds", "Seconden", "1"], ["weight", "Gewicht (kg)", "0.5"]];
     return [["sets", "Sets", "1"], ["reps", "Herhalingen", "1"], ["weight", "Gewicht (kg)", "0.5"]];
   }
 
@@ -67,9 +67,12 @@
     }
     if (type === "rounds") return v("rounds") ? v("rounds") + " rondes" : "";
     if (type === "timed") {
-      if (v("sets") && v("seconds")) return v("sets") + "×" + v("seconds") + " s";
-      if (v("seconds")) return v("seconds") + " s";
-      return v("sets") ? v("sets") + " sets" : "";
+      var timedParts = [];
+      if (v("sets") && v("seconds")) timedParts.push(v("sets") + "×" + v("seconds") + " s");
+      else if (v("seconds")) timedParts.push(v("seconds") + " s");
+      else if (v("sets")) timedParts.push(v("sets") + " sets");
+      if (v("weight")) timedParts.push("@ " + v("weight") + " kg");
+      return timedParts.join(" ");
     }
     var parts = [];
     if (v("sets") && v("reps")) parts.push(v("sets") + "×" + v("reps"));
