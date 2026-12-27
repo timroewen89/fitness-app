@@ -6,7 +6,7 @@ module.exports = [
   { ignores: ["vendor/", "node_modules/", "test-results/", "playwright-report/"] },
   js.configs.recommended,
   {
-    files: ["app.js", "logic.js"],
+    files: ["app.js", "logic.js", "program.js"],
     languageOptions: {
       ecmaVersion: 2020,
       sourceType: "script",

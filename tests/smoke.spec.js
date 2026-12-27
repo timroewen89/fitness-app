@@ -185,7 +185,7 @@ test("agenda-export levert een geldig .ics-bestand", async ({ page }) => {
   ]);
   const content = require("fs").readFileSync(await download.path(), "utf8");
   expect(content).toContain("BEGIN:VCALENDAR");
-  expect((content.match(/RRULE:FREQ=WEEKLY;BYDAY=[A-Z]{2};COUNT=12/g) || []).length).toBe(3);
+  expect((content.match(/RRULE:FREQ=WEEKLY;BYDAY=[A-Z]{2};COUNT=12/g) || []).length).toBe(4);
 });
 
 test("eigen voeding: snelkeuze verschijnt en verwijderen is ongedaan te maken", async ({ page }) => {
@@ -302,4 +302,72 @@ test("undo-knop van een oudere verwijdering verdwijnt bij een nieuwe", async ({ 
   // De oude undo-knop in de knie-toast moet weg zijn
   await page.click('[data-nav="knee"]');
   await expect(page.locator("#kneeToast [data-undo]")).toHaveCount(0);
+});
+
+test("overstap naar het nieuwe programma behoudt historie, streak en weekindeling", async ({ page }) => {
+  await page.evaluate(() => {
+    const iso = offset => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    };
+    const record = (id, offset, workoutId, workoutTitle, week, logs) => ({
+      id, date: new Date().toISOString(), day: iso(offset), workoutId, workoutTitle, week, cycle: 1,
+      duration: 45, completedExercises: 9, totalExercises: 9, countsForWeek: true, logs, rpe: 6, kneePain: 0
+    });
+    const completions = {};
+    for (const id of ["strength-a", "conditioning", "strength-b"]) completions[`c1::1::${id}`] = { date: iso(-8) };
+    completions["c1::2::strength-a"] = { date: iso(-1) };
+    localStorage.setItem("momentum-fitness-v1", JSON.stringify({
+      profile: { startDate: iso(-8) },
+      weights: [{ date: iso(-8), value: 87 }],
+      completions,
+      trainingSchedule: "tue-thu-sat",
+      restDuration: 120,
+      workoutHistory: [
+        record("1", -8, "strength-a", "Kracht A + fietsen", 1, { 2: { sets: "3", reps: "10", weight: "42" } }),
+        record("2", -1, "strength-a", "Kracht A · kettlebell", 2, { 1: { sets: "3", reps: "10", weight: "16" } })
+      ]
+    }));
+  });
+  await page.goto("/index.html");
+  // Vorige week (3 van 3 oude trainingen) telt voor de streak; deze week telt de oude training mee.
+  await expect(page.locator("#dashboardStats")).toContainText("1/4");
+  await expect(page.locator("#dashboardStats")).toContainText("1 week");
+  await page.click('[data-nav="progress"]');
+  const labels = await page.locator("#strengthExerciseSelect option").allTextContents();
+  expect(labels).toEqual(["Chest press", "Kettlebell deadlift"]);
+  await expect(page.locator("#weeklyReports")).toContainText("trainingen 3/3");
+  await page.click('[data-nav="training"]');
+  await expect(page.locator("#trainingScheduleSelect")).toHaveValue("tue-thu-sat-mon");
+  await page.locator('#workoutGrid [data-start-workout="kb-full-a"]').click();
+  await expect(page.locator("#restDurationSelect")).toHaveValue("45");
+});
+
+test("na vier trainingen is het weekdoel gehaald", async ({ page }) => {
+  await page.click('[data-nav="training"]');
+  for (const id of ["kb-full-a", "kb-full-b", "kb-full-c", "kb-full-d"]) {
+    await page.locator(`#workoutGrid [data-start-workout="${id}"]`).click();
+    for (let index = 0; index < 5; index++) await page.locator(`[data-session-check="${index}"]`).check();
+    await page.click("#completeWorkout");
+    await expect(page.locator("#trainingToast")).toContainText("weekdoel");
+  }
+  await page.click('[data-nav="dashboard"]');
+  await expect(page.locator("#dashboardStats")).toContainText("4/4");
+  await expect(page.locator("#dashboardStats")).toContainText("1 week");
+});
+
+test("voortgangsadvies volgt de herhalingsrange en houdt squats op 12 kg", async ({ page }) => {
+  await page.click('[data-nav="training"]');
+  const start = page.locator('#workoutGrid [data-start-workout="kb-full-a"]');
+  await start.click();
+  for (const [index, reps, weight] of [[2, "8", "12"], [3, "10", "12"]]) {
+    await page.fill(`[data-session-log="${index}"][data-log-field="reps"]`, reps);
+    await page.fill(`[data-session-log="${index}"][data-log-field="weight"]`, weight);
+    await page.locator(`[data-session-check="${index}"]`).check();
+  }
+  await page.click("#completeWorkout");
+  await start.click();
+  await expect(page.locator(".exercise-advice").nth(2)).toContainText("volgende kettlebell");
+  await expect(page.locator(".exercise-advice").nth(3)).toContainText("blijf op 12 kg");
 });
